@@ -312,7 +312,10 @@
     <p class="has-text-justified">The R32 frames are corrected using the R8 as reference, excluding the areas between micro-images with a mask. The hue histogram of the R32 is first shifted to align with that of the R8, then the mean difference of each RGB channel is added.</p>
     <style>
       .compare-panels { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
-      .compare-view { position: relative; width: 100%; max-width: 420px; aspect-ratio: 590 / 382; overflow: hidden; border-radius: 6px; user-select: none; touch-action: pan-y; cursor: ew-resize; --pos: 50%; }
+      .compare-column { width: 100%; max-width: 420px; text-align: center; }
+      .content .compare-column .compare-reference { width: 100%; max-width: 240px; margin: 0; border-radius: 6px; }
+      .content .compare-column p { margin: 0 0 0.75rem; font-size: 0.9rem; }
+      .compare-view { position: relative; width: 100%; aspect-ratio: 590 / 382; overflow: hidden; border-radius: 6px; user-select: none; touch-action: pan-y; cursor: ew-resize; --pos: 50%; }
       .compare-view:focus-within { outline: 3px solid #485fc7; outline-offset: 2px; }
       .content .compare-view img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; pointer-events: none; }
       .compare-view .compare-left { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
@@ -324,24 +327,32 @@
       .compare-range { position: absolute; width: 1px; height: 1px; opacity: 0; }
     </style>
     <div class="compare-panels">
-      <div class="compare-view">
-        <img src="static/images/compare/detail1_result.png" alt="Detail 1: color corrected R32 image">
-        <img class="compare-left" src="static/images/compare/detail1_reference.png" alt="Detail 1: R8 reference image">
-        <span class="compare-line"></span>
-        <span class="compare-label is-left">Ground truth (R8)</span>
-        <span class="compare-label is-right">Ours (corrected R32)</span>
-        <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Detail 1 comparison slider">
+      <div class="compare-column">
+        <img class="compare-reference" src="static/images/compare/detail1_reference.png" alt="Detail 1: R8 reference image">
+        <p>Reference (R8)</p>
+        <div class="compare-view">
+          <img src="static/images/compare/detail1_result.png" alt="Detail 1: R32 image after color correction">
+          <img class="compare-left" src="static/images/compare/detail1_before.png" alt="Detail 1: R32 image before color correction">
+          <span class="compare-line"></span>
+          <span class="compare-label is-left">Before</span>
+          <span class="compare-label is-right">After</span>
+          <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Detail 1 comparison slider">
+        </div>
       </div>
-      <div class="compare-view">
-        <img src="static/images/compare/detail2_result.png" alt="Detail 2: color corrected R32 image">
-        <img class="compare-left" src="static/images/compare/detail2_reference.png" alt="Detail 2: R8 reference image">
-        <span class="compare-line"></span>
-        <span class="compare-label is-left">Ground truth (R8)</span>
-        <span class="compare-label is-right">Ours (corrected R32)</span>
-        <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Detail 2 comparison slider">
+      <div class="compare-column">
+        <img class="compare-reference" src="static/images/compare/detail2_reference.png" alt="Detail 2: R8 reference image">
+        <p>Reference (R8)</p>
+        <div class="compare-view">
+          <img src="static/images/compare/detail2_result.png" alt="Detail 2: R32 image after color correction">
+          <img class="compare-left" src="static/images/compare/detail2_before.png" alt="Detail 2: R32 image before color correction">
+          <span class="compare-line"></span>
+          <span class="compare-label is-left">Before</span>
+          <span class="compare-label is-right">After</span>
+          <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Detail 2 comparison slider">
+        </div>
       </div>
     </div>
-    <p class="has-text-centered"><em>Two details, comparing the R8 reference with the color corrected R32. The two cameras have different viewpoints, so the micro-images do not align exactly.</em></p>
+    <p class="has-text-centered"><em>Two details of the R32 images before and after color correction, with the R8 reference above.</em></p>
     <script>
       document.querySelectorAll(".compare-view").forEach((view) => {
         const range = view.querySelector(".compare-range");
