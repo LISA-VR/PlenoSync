@@ -197,21 +197,15 @@
                 </a>
               </span>
               <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
-                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                  <span>Supplementary (Coming Soon)</span>
-                </a>
-              </span>
-              <span class="link-block">
                 <a href="https://dipot.ulb.ac.be/dspace/bitstream/2013/398083/4/poster-1.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fas fa-file-pdf"></i></span>
                   <span>Poster</span>
                 </a>
               </span>
               <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
-                  <span class="icon"><i class="fab fa-github"></i></span>
-                  <span>Code (Coming Soon)</span>
+                <a href="https://zenodo.org/records/12663778" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-database"></i></span>
+                  <span>Dataset</span>
                 </a>
               </span>
               </div>
@@ -221,6 +215,41 @@
       </div>
     </div>
   </section>
+
+<!-- Teaser -->
+<section class="section" style="padding-top: 0">
+  <div class="container is-max-desktop has-text-centered">
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 1rem; max-width: 760px; margin: 0 auto">
+      <figure style="flex: 1.778 1 260px; margin: 0">
+        <video class="sync-video" src="static/videos/temple_R8.mp4" muted playsinline preload="auto" style="width: 100%; aspect-ratio: 16 / 9"></video>
+        <figcaption>Raytrix R8</figcaption>
+      </figure>
+      <figure style="flex: 1.333 1 195px; margin: 0">
+        <video class="sync-video" src="static/videos/temple_R32.mp4" muted playsinline preload="auto" style="width: 100%; aspect-ratio: 4 / 3"></video>
+        <figcaption>Raytrix R32</figcaption>
+      </figure>
+    </div>
+    <p style="margin-top: 0.75rem">Synchronized total focus videos of the TempleBoatGiant sequence:
+      <a href="https://zenodo.org/records/12663778" target="_blank">zenodo.org/records/12663778</a></p>
+  </div>
+</section>
+<script>
+  // Start both videos together and restart them together, so they stay in step.
+  (function () {
+    const videos = Array.from(document.querySelectorAll(".sync-video"));
+    const ready = (v) => (v.readyState >= 3 ? Promise.resolve() : new Promise((r) => v.addEventListener("canplay", r, { once: true })));
+    const restart = () => videos.forEach((v) => { v.currentTime = 0; v.play().catch(() => {}); });
+    Promise.all(videos.map(ready)).then(() => {
+      restart();
+      videos[0].addEventListener("ended", restart);
+      videos[0].addEventListener("timeupdate", () => {
+        const [a, b] = videos;
+        if (!b.ended && Math.abs(a.currentTime - b.currentTime) > 0.15) b.currentTime = a.currentTime;
+      });
+    });
+  })();
+</script>
+<!-- End teaser -->
 
 <!-- Paper abstract -->
 <section class="section hero is-light">
@@ -236,6 +265,122 @@
   </div>
 </section>
 <!-- End paper abstract -->
+
+<!-- Introduction -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Introduction</h2>
+    <div class="columns is-vcentered">
+      <div class="column">
+        <p class="has-text-justified">A single plenoptic camera only captures a limited part of the plenoptic function. Several cameras are needed to handle disocclusions, widen the field of view and bring more view-directional information. We present a pipeline to acquire and process video sequences with multiple plenoptic 2.0 cameras of different types, working directly on the plenoptic images instead of converting them to subaperture views.</p>
+      </div>
+      <div class="column is-5 has-text-centered">
+        <img src="static/images/paper/setup_scheme.png" alt="Top view of the scene with the Raytrix R8 and R32 cameras" style="width: 100%; max-width: 300px" loading="lazy">
+      </div>
+    </div>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/pipeline.png" alt="Synchronized acquisition, color correction and camera calibration" style="width: 100%; max-width: 640px" loading="lazy">
+      <figcaption>The pipeline: synchronized acquisition of the scene, color correction, and plenoptic camera calibration.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Method -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+
+    <h3 class="title is-4">Acquisition setup</h3>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/setup_photos.jpg" alt="The scene and the two cameras on the robotic bench" style="width: 100%; max-width: 560px" loading="lazy">
+    </figure>
+    <table class="table is-narrow is-bordered" style="margin: 0 auto; width: auto">
+      <thead><tr><th>Camera</th><th>Resolution (pix)</th><th>Pixel size (mm)</th><th>Focal (mm)</th><th>Communication</th></tr></thead>
+      <tbody>
+        <tr><td>R8</td><td>3740 × 2160</td><td>0.00224</td><td>25</td><td>USB</td></tr>
+        <tr><td>R32</td><td>6464 × 4852</td><td>0.00345</td><td>50</td><td>Ethernet</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="title is-4">Camera synchronization</h3>
+    <p class="has-text-justified">Our acquisition software runs one thread per camera. The R8 captured more slowly than its target framerate, so we measured its actual framerate over 1000 frames and, with a linear regression, adjusted the target framerate of the R32 to match. Timestamps from both cameras verified the alignment, which stayed stable over more than 2000 frames.</p>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/flowchart.png" alt="Flowchart of the synchronized acquisition software" style="width: 100%; max-width: 560px" loading="lazy">
+    </figure>
+
+    <h3 class="title is-4">Color correction</h3>
+    <p class="has-text-justified">The R32 frames are corrected using the R8 as reference, excluding the areas between micro-images with a mask. The hue histogram of the R32 is first shifted to align with that of the R8, then the mean difference of each RGB channel is added.</p>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/color_correction.jpg" alt="Details of R32 images before and after color correction, around the R8 reference" style="width: 100%; max-width: 520px" loading="lazy">
+      <figcaption>Two details of the R32 images. The central image is the reference (R8).</figcaption>
+    </figure>
+
+    <h3 class="title is-4">Camera model</h3>
+    <p class="has-text-justified">The micro-lenses are modeled as pinhole cameras seeing the virtual scene through the main lens. The five intrinsic parameters are the main lens focal length <em>F</em>, the position of the micro-lens array (<em>t<sub>x</sub></em>, <em>t<sub>y</sub></em>, <em>M</em>) and the distance <em>s</em> between the array and the sensor.</p>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/camera_model.png" alt="Camera model and relation between disparity and virtual depth" style="width: 100%; max-width: 640px" loading="lazy">
+    </figure>
+
+    <h3 class="title is-4">Calibration</h3>
+    <p class="has-text-justified">The calibration is a pattern-free and subaperture-free structure-from-motion: disparity is estimated in each camera, SIFT features are matched between cameras in the centers of the micro-images, coarse parameters initialize the point cloud and camera positions, and a bundle adjustment minimizes both the reprojection error and the disparity error.</p>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/calibration.png" alt="Calibration steps from plenoptic images to bundle adjustment" style="width: 100%; max-width: 600px" loading="lazy">
+      <figcaption>A) plenoptic image, B) disparity estimation, C) inter-camera matching, D) initial coarse calibration, E) initial relative position, F) bundle adjustment.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Results -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+
+    <h3 class="title is-4">Dataset</h3>
+    <p class="has-text-justified">A boat floats on an ocean of colored blocks near a temple while a giant chases it; a giant hand moves the boat. The sequence is captured with the R8 and R32 and comes with checkerboard and white images. It is available on <a href="https://zenodo.org/records/12663778" target="_blank">Zenodo</a>.</p>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/scene_objects.jpg" alt="The moving boat and hand, and the static part of the scene" style="width: 100%; max-width: 560px" loading="lazy">
+      <figcaption>Moving objects (boat and hand) and static part of the scene.</figcaption>
+    </figure>
+
+    <h3 class="title is-4">Extrinsic parameters</h3>
+    <p class="has-text-justified">Compared with two checkerboard-based methods. Ours estimates the parameters directly from the scene.</p>
+    <div class="table-container">
+      <table class="table is-narrow is-bordered" style="margin: 0 auto; width: auto">
+        <thead><tr><th></th><th>CalLab</th><th>Compote</th><th>Ours (initialization)</th><th>Ours</th></tr></thead>
+        <tbody>
+          <tr><td>Relative position (mm)</td><td>(−87, 215, −4)</td><td>(−67, 95, 2)</td><td>(−80, 207, 4)</td><td>(−86, 95, −29)</td></tr>
+          <tr><td>Relative rotation (°)</td><td>(11.1, 2.6, 1.7)</td><td>(9.8, 1.5, 1.6)</td><td>(4.7, −1.8, 2.3)</td><td>(6.0, −3.5, −6.9)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="title is-4">Intrinsic parameters</h3>
+    <div class="table-container">
+      <table class="table is-narrow is-bordered" style="margin: 0 auto; width: auto">
+        <thead><tr><th></th><th><em>M</em> (mm)</th><th><em>s</em> (mm)</th><th><em>t<sub>x</sub></em> (pix)</th><th><em>t<sub>y</sub></em> (pix)</th></tr></thead>
+        <tbody>
+          <tr><td>Initial R8</td><td>0.13</td><td>0.21</td><td>0</td><td>0</td></tr>
+          <tr><td>Optimized R8</td><td>0.12</td><td>0.2</td><td>0.4</td><td>−1.3</td></tr>
+          <tr><td>Compote R8</td><td>0.28</td><td>0.17</td><td>3.8</td><td>−0.9</td></tr>
+          <tr><td>Initial R32</td><td>1.52</td><td>0.37</td><td>0</td><td>0</td></tr>
+          <tr><td>Optimized R32</td><td>1.55</td><td>0.39</td><td>−0.3</td><td>1.2</td></tr>
+          <tr><td>Compote R32</td><td>2.4</td><td>0.19</td><td>14.2</td><td>6.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="title is-4">Reprojection error</h3>
+    <div class="table-container">
+      <table class="table is-narrow is-bordered" style="margin: 0 auto; width: auto">
+        <thead><tr><th>2 cameras, 8 images</th><th>Initial</th><th>Final</th></tr></thead>
+        <tbody>
+          <tr><td>Reprojection error (pix)</td><td>23.7</td><td>0.1</td></tr>
+          <tr><td>Disparity reprojection error (pix)</td><td>2.9</td><td>0.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
 <!-- Acknowledgments -->
 <section class="section" id="Acknowledgments">
