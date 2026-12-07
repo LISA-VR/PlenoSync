@@ -310,10 +310,55 @@
 
     <h3 class="title is-4">Color correction</h3>
     <p class="has-text-justified">The R32 frames are corrected using the R8 as reference, excluding the areas between micro-images with a mask. The hue histogram of the R32 is first shifted to align with that of the R8, then the mean difference of each RGB channel is added.</p>
-    <figure class="has-text-centered">
-      <img src="static/images/paper/color_correction.jpg" alt="Details of R32 images before and after color correction, around the R8 reference" style="width: 100%; max-width: 520px" loading="lazy">
-      <figcaption>Two details of the R32 images. The central image is the reference (R8).</figcaption>
-    </figure>
+    <style>
+      .compare-panels { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+      .compare-view { position: relative; width: 100%; max-width: 420px; aspect-ratio: 590 / 382; overflow: hidden; border-radius: 6px; user-select: none; touch-action: pan-y; cursor: ew-resize; --pos: 50%; }
+      .compare-view:focus-within { outline: 3px solid #485fc7; outline-offset: 2px; }
+      .content .compare-view img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; pointer-events: none; }
+      .compare-view .compare-left { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+      .compare-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.6); pointer-events: none; }
+      .compare-line::after { content: "↔"; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; color: #363636; line-height: 28px; text-align: center; box-shadow: 0 0 4px rgba(0, 0, 0, 0.6); }
+      .compare-label { position: absolute; bottom: 8px; padding: 2px 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 0.75rem; line-height: 1.4; pointer-events: none; }
+      .compare-label.is-left { left: 8px; }
+      .compare-label.is-right { right: 8px; }
+      .compare-range { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    </style>
+    <div class="compare-panels">
+      <div class="compare-view">
+        <img src="static/images/compare/detail1_result.png" alt="Detail 1: color corrected R32 image">
+        <img class="compare-left" src="static/images/compare/detail1_reference.png" alt="Detail 1: R8 reference image">
+        <span class="compare-line"></span>
+        <span class="compare-label is-left">Ground truth (R8)</span>
+        <span class="compare-label is-right">Ours (corrected R32)</span>
+        <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Detail 1 comparison slider">
+      </div>
+      <div class="compare-view">
+        <img src="static/images/compare/detail2_result.png" alt="Detail 2: color corrected R32 image">
+        <img class="compare-left" src="static/images/compare/detail2_reference.png" alt="Detail 2: R8 reference image">
+        <span class="compare-line"></span>
+        <span class="compare-label is-left">Ground truth (R8)</span>
+        <span class="compare-label is-right">Ours (corrected R32)</span>
+        <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Detail 2 comparison slider">
+      </div>
+    </div>
+    <p class="has-text-centered"><em>Two details, comparing the R8 reference with the color corrected R32. The two cameras have different viewpoints, so the micro-images do not align exactly.</em></p>
+    <script>
+      document.querySelectorAll(".compare-view").forEach((view) => {
+        const range = view.querySelector(".compare-range");
+        const move = (percent) => {
+          const value = Math.min(100, Math.max(0, percent));
+          view.style.setProperty("--pos", value + "%");
+          range.value = value;
+        };
+        const follow = (event) => {
+          const box = view.getBoundingClientRect();
+          move(((event.clientX - box.left) / box.width) * 100);
+        };
+        view.addEventListener("pointermove", follow);
+        view.addEventListener("pointerdown", follow);
+        range.addEventListener("input", () => move(Number(range.value)));
+      });
+    </script>
 
     <h3 class="title is-4">Camera model</h3>
     <p class="has-text-justified">The micro-lenses are modeled as pinhole cameras seeing the virtual scene through the main lens. The five intrinsic parameters are the main lens focal length <em>F</em>, the position of the micro-lens array (<em>t<sub>x</sub></em>, <em>t<sub>y</sub></em>, <em>M</em>) and the distance <em>s</em> between the array and the sensor.</p>
